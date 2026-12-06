@@ -1,0 +1,3 @@
+data/raw/bis_*.zip
+__pycache__/
+*.pyc
