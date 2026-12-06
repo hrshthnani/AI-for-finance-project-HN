@@ -1,0 +1,4 @@
+test,real_result,random_typical,p_value
+"Trump posts, hourly trades",-2.503,-1.971,0.89
+"Central bank speeches, monthly",0.01,-0.147,0.344
+"5-minute check (best of 27 tests, adjusted)",,,0.115

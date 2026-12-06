@@ -12,6 +12,8 @@ FX returns that survive transaction costs, over and above carry and momentum?
 | 2. Central bank speeches (2,915, 2018-26) | monthly G10 long/short | Sharpe 0.01 vs carry 0.35; placebo p=0.34 |
 | 3. Geopolitical risk (GPR) | high/low regime split | no difference (-2.56 vs -2.47 bp) |
 
+**Dashboard (plain-English results):** open `dashboard/index.html` in a browser (rebuild with `python src/build_dashboard.py`), or enable GitHub Pages (Settings, Pages, branch `main`, folder `/docs`).
+
 Manuscript draft: `paper/manuscript_draft.md` | Defense guide: `DEFENSE_GUIDE.md` | AI-use log: `docs/AI_planning_chat_log.md`
 
 ## Reproduce everything

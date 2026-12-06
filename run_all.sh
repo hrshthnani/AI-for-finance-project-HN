@@ -9,3 +9,5 @@ python src/layer1_events.py                 # hourly event study + walk-forward 
 python src/layer1b_highfreq.py              # 5-minute check, last 60 days
 python src/layer1c_hourly_regressions.py    # hourly regressions + FDR adjustment
 python src/layer2_centralbank.py            # monthly G10 central-bank-tone portfolio
+python src/export_dashboard_data.py        # small CSVs for the dashboard
+python src/build_dashboard.py              # dashboard/index.html (plain-English results page)
