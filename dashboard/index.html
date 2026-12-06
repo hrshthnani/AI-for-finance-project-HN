@@ -34,7 +34,7 @@ dl{margin:8px 0}dt{font-weight:600;margin-top:10px}dd{margin:2px 0 0;color:var(-
 <h1>Can AI reading Trump's posts and central bank speeches beat the currency market?</h1>
 <p class="lead">We taught a computer to read what Donald Trump posts and what central bankers say, then checked, using real history, whether that reading could have made money trading currencies.</p>
 
-<div class="verdict"><b>The short answer: no.</b> The AI understands the text well, but the currency market had already reacted by the time it could trade, and any tiny leftover move was smaller than the cost of trading it. That is a useful finding: it tells us <em>this shortcut does not work</em>.</div>
+<div class="verdict"><b>The short answer: no.</b> The AI reads the text sensibly, but we found no reliable money-making pattern. After a post or speech became public, currencies moved about the same whether the AI called it alarming or calm, and any tiny leftover move was smaller than the cost of trading. That is a useful finding: it tells us <em>this shortcut does not work</em>.</div>
 
 <div class="kpis">
  <div class="card"><div class="big" style="color:var(--red)">−2.5 bp</div><div class="lab">Average result per Trump-post trade after costs (a "bp" is 0.01%). Negative = lost money.</div></div>
@@ -163,4 +163,5 @@ const gn={'Carry (classic strategy)':[ 'Carry (classic strategy)',C.green,2],'Mo
 const gs=Object.entries(D.growth.series).map(([k,v])=>({n:gn[k][0],v:v,c:gn[k][1],w:gn[k][2]}));
 document.getElementById('lg_gr').innerHTML=gs.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('');
 line('c_growth',D.growth.x,gs,{h:300,d:1,noZero:true,xf:dfmt,xl:d=>dfmt(d),label:'Growth of 100 by strategy'});
+new ResizeObserver(()=>parent.postMessage({dashH:document.documentElement.scrollHeight},'*')).observe(document.body);
 </script></body></html>
