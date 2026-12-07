@@ -11,6 +11,9 @@ FX returns that survive transaction costs, over and above carry and momentum?
 | 1b. Posts, 5-min (last 60 days, 374 posts) | regressions at 5/30/60 min | ~0.5 bp per SD in raw stats; none significant after FDR (min q=0.115) |
 | 2. Central bank speeches (2,915, 2018-26) | monthly G10 long/short | Sharpe 0.01 vs carry 0.35; placebo p=0.34 |
 | 3. Geopolitical risk (GPR) | high/low regime split | no difference (-2.56 vs -2.47 bp) |
+| Diagnostics | timestamps; planted-effect simulation | clocks exact; finds 1 bp effects 89% of the time, no timing leak |
+| Volatility | posts, speeches, GPR vs realised vol | nothing significant (smallest adjusted p 0.29) |
+| Surprise | tone vs what came before | null, except one exploratory lead (FinBERT surprise, 24h; not robust to every check) |
 
 **Run it in Colab (shows the dashboard in the notebook):** [Open in Colab](https://colab.research.google.com/github/hrshthnani/AI-for-finance-project-HN/blob/main/notebooks/run_in_colab.ipynb)
 
@@ -34,6 +37,9 @@ src/layer1_events.py             hourly event study + walk-forward backtest + pl
 src/layer1b_highfreq.py          5-minute reaction regressions (FDR-adjusted)
 src/layer1c_hourly_regressions.py
 src/layer2_centralbank.py        monthly G10 portfolios vs carry/momentum
+src/diagnostics.py               timestamp checks + planted-effect simulation
+src/layer3_volatility.py         volatility tests
+src/layer4_surprise.py (+4b)     surprise tests + robustness of the one lead
 src/config.py                    labels, dictionaries, FX conventions
 results/{tables,figures}         every number and chart in the paper
 ```

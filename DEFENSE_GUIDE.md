@@ -57,10 +57,29 @@ A: Tick data; a frontier LLM for labelling with the full speech text; entity-lev
 **Q: Which parts did AI write?**
 A: Claude planned, coded, ran the pipeline and drafted the paper; open-source models labelled the text. I set the goal, constraints and reviewed all results. (Be ready to say what you personally verified.)
 
+## Supervisor feedback (Josep, 7 Dec) and how we answered it
+He said the project is eligible and an honest, well-tested negative result is fine, and suggested: (1) rule out timestamp or pipeline issues, (2) test volatility instead of direction, (3) test surprise relative to what was priced in instead of raw tone. All three are done (`src/diagnostics.py`, `layer3_volatility.py`, `layer4_surprise.py`, `layer4b_robustness.py`; paper Section 4).
+
+**Q: How do you know your pipeline can detect an effect at all?**
+A: A planted-effect simulation. I built a fake market from real price wiggles, planted effects of known size tied to the real AI scores, and ran the exact same code 80 times per scenario. It finds a 1 bp effect 89% of the time, a 0.5 bp effect 41% of the time, raises false alarms 2.5% of the time, and finds an effect planted BEFORE the post only 4% of the time, so no timing leak. On the real data the 4-hour coefficient is -0.05 +/- 0.38 bp per SD, so effects of about 1 bp or more are unlikely.
+
+**Q: Are your timestamps right?**
+A: Yes. Hourly closes match 5-minute closes exactly (0.0 bp) when the hourly bar is aligned to end of hour; any other alignment is off by 1.1 bp or more. Volatility peaks 12-15 UTC and posts peak 19-23 UTC as expected.
+
+**Q: Does the text predict volatility instead?**
+A: No. Posts +1.6%, speech days +4.4%, GPR +2.2% per SD; none significant after correction (smallest adjusted p 0.29).
+
+**Q: What about surprise instead of raw tone?**
+A: Almost all null. One exploratory lead: FinBERT surprise vs the next 24h USD move (+3.1 bp per SD, adjusted p 0.025 in its 16-test family). It passes day-clustering, permutation and winsorising but not a one-event-per-day sample, it was not a pre-specified horizon, and about 90 tests were run. Say: "a lead to test out-of-sample, not a finding." NEVER present it as a discovery.
+
+**Q: You added tests after seeing results. Is that p-hacking?**
+A: The volatility, surprise and simulation tests were added after supervisor feedback and after the first null, and the paper says so. All p-values are reported with false-discovery correction; the headline conclusion does not rely on any of them.
+
 ## Things to verify yourself before submission (do not skip)
 - [ ] Run the pipeline end to end (or at least layers 1, 1b, 2 using the cached labels) and confirm the numbers match the paper.
 - [ ] Read the model cards of `MoritzLaurer/deberta-v3-xsmall-zeroshot-v1.1-all-33` and `ProsusAI/finbert` for training data and dates; update the look-ahead paragraph if needed.
 - [ ] Spot-check 20 labelled posts and 20 labelled speeches (`data/labels/`) for plausibility; note your hit rate in the paper.
 - [ ] Check 10 speeches' central bank assignment by hand (keyword matching can mislabel).
 - [ ] Re-read the manuscript, change anything that is not in your own words or that you cannot defend, and keep the AI-use statement accurate.
+- [ ] Re-run `python src/diagnostics.py 80` (about 15 min) and `layer3_volatility.py`, `layer4_surprise.py`, `layer4b_robustness.py`, and confirm Tables 3 and 4 and Section 4.4 match.
 - [ ] Check the word count (2,000 to 3,000) after your edits and add the final GitHub link to the paper.

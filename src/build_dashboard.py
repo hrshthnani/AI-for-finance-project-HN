@@ -17,6 +17,8 @@ luck = rd("dash_luck_tests.csv")
 reg5 = rd("layer1b_regressions_5min.csv")
 regh = rd("layer1c_hourly_regressions.csv")
 gpr = rd("gpr_regime.csv")
+sim = rd("diag_power_simulation.csv"); ali = rd("diag_timestamp_alignment.csv")
+vol = rd("layer3_volatility.csv"); sur = rd("layer4_surprise.csv"); rob = rd("layer4b_robustness_y24.csv")
 
 h2 = head[head.cost_bps == 2.0].set_index("model"); h0 = head[head.cost_bps == 0.0].set_index("model")
 ai2, ai0 = h2.loc["LLM zero-shot (NLI)"], h0.loc["LLM zero-shot (NLI)"]
@@ -27,7 +29,10 @@ pl_h, pl_m, q5 = luck.iloc[0], luck.iloc[1], luck.iloc[2]
 n_posts_events = int(regh[regh["sample"] == "all relevant events"].n.max())
 n5 = int(reg5.n.max())
 
+PW = [("No effect planted (false alarms)", 0), ("Small effect planted (0.5 bp)", 1), ("Medium effect planted (1 bp)", 2), ("Large effect planted (2 bp)", 3),
+      ("Effect placed before the post", 6), ("Effect in the first hour only", 5)]
 D = {
+    "power": [{"label": l, "value": round(float(sim.iloc[i]["power_regression_%"]), 1)} for l, i in PW],
     "paths": {"hours": paths.hours.tolist(), "esc": paths.esc_mean.round(2).tolist(), "deesc": paths.deesc_mean.round(2).tolist()},
     "methods": [
         {"label": "AI reads the post", "value": round(float(h2.loc["LLM zero-shot (NLI)", "mean_bps"]), 2)},
@@ -45,7 +50,14 @@ LABEL = {"Carry": "Carry (classic strategy)", "Momentum (12-1)": "Momentum (foll
 for b in D["banks"]: b["label"] = LABEL[b["label"]]
 
 f = lambda x, n=1: f"{x:.{n}f}"
+fb = sur[(sur.predictor == "FinBERT surprise") & (sur.outcome == "y24")].iloc[0]
+rb = rob.set_index("check")
 T = dict(
+    al_best=f(ali[(ali.pair == "EURUSD")].median_abs_diff_bp.min(), 1), al_off=f(ali[(ali.pair == "EURUSD") & (ali.iloc[:, 1] == 60)].median_abs_diff_bp.iloc[0], 1),
+    v_post=f(vol.iloc[0]["effect_%"]), v_sp=f(vol.iloc[2]["effect_%"]), v_gpr=f(vol.iloc[5]["effect_%"]), v_q=f(vol.p_BH_adj.min(), 2),
+    fb_beta=f(fb.beta_bp_per_sd), fb_t=f(fb.t), fb_q=f(fb.p_BH_adj, 3), fb_perm=f(rb.loc["FinBERT surprise: permutation test (5,000 shuffles)", "p"], 3),
+    fb_day_t=f(rb.loc["FinBERT surprise: one event per day", "t"], 1),
+    pw1=f(sim.iloc[2]["power_regression_%"], 0), pw05=f(sim.iloc[1]["power_regression_%"], 0), pre=f(sim.iloc[6]["power_regression_%"], 0),
     ai_gross=f(ai0.mean_bps), ai_net=f(ai2.mean_bps), ai_net_abs=f(abs(ai2.mean_bps)), ai_hit=f(100 * ai2.hit_rate, 0), ai_trades=f"{int(ai2.n_trades):,}",
     esc4=f(p.loc[4, "esc_mean"]), de4=f(p.loc[4, "deesc_mean"]), esc24=f(p.loc[24, "esc_mean"]), de24=f(p.loc[24, "deesc_mean"]),
     ai_sh=f(ai_m.sharpe, 2), carry_sh=f(carry_m.sharpe, 2), ai_ret=f(ai_m["ann_return_%"], 1), carry_ret=f(carry_m["ann_return_%"], 1),
@@ -142,6 +154,27 @@ If you test 27 ideas, a few will look impressive purely by chance, like flipping
 <div class="say"><b class="t">Did world tension change anything?</b>
 We split moments into high and low geopolitical-risk periods. The average result per trade was {gpr_lo} bp in calm times and {gpr_hi} bp in tense times: the same.</div>
 
+<h2>Part 4 · Did we make a mistake? We checked.</h2>
+<div class="say"><b class="t">Why this matters</b>
+A "no" is only worth something if the experiment <em>could</em> have said "yes". A bug in the timing or the code could hide a real effect, so we tested the experiment itself, as our supervisor suggested.</div>
+
+<div class="say"><b class="t">Check 1 · Are the clocks right?</b>
+We compared our hourly prices with a separate set of 5-minute prices. Lined up the way our code assumes, they match to {al_best} bp (identical); lined up any other way they are off by {al_off} bp or more. Volatility also peaks when London and New York trade together, exactly as it should. So our timestamps are right.</div>
+
+<div class="say"><b class="t">Check 2 · A fake market where we know the answer</b>
+We built an imaginary market from real price wiggles, then <em>secretly planted</em> an effect where alarming posts push the dollar up by a known amount. We then ran our exact code to see if it finds the planted effect. A good detector finds real effects, stays quiet when there is none, and cannot see an effect placed <em>before</em> the post (that would mean it peeks at the future).</div>
+<div class="chart"><h4>How often our code found the planted effect</h4><div class="sub">Each bar is 80 simulated markets. Tall bars are good for real effects; the "no effect" and "before the post" bars should be near zero, and they are. The last bar shows hourly data cannot see a reaction that finishes inside the first hour.</div><div id="c_power"></div></div>
+<div class="say"><b class="t">What that tells us</b>
+Our code finds a 1 bp effect {pw1}% of the time and a 0.5 bp effect {pw05}% of the time, and raises a false alarm only rarely. On the real data it found nothing, so any real effect from a Trump post is probably smaller than about 1 bp. One honest weak spot: if the reaction happens entirely within the first hour, hourly data cannot catch it. That is why minute-by-minute data is the next step.</div>
+
+<div class="say"><b class="t">Check 3 · Do posts and speeches make markets jumpier, even if not in a direction?</b>
+We tested whether the dollar moves <em>more</em> (in either direction) after Trump posts, after central bank speeches, or when world tension is high.
+Posts: {v_post}% more movement, speech days: {v_sp}% more, a one-notch rise in the geopolitical-risk index: {v_gpr}% more. None of these is reliable once we account for running many tests (smallest adjusted p-value {v_q}).</div>
+
+<div class="say"><b class="t">Check 4 · Is it the "surprise" that matters?</b>
+Markets already expect Trump to sound alarming, and some central banks always sound hawkish. So we scored each post or speech against what came <em>before</em>: was this one more alarming, or more hawkish, than usual? For almost every test the answer was still no effect.
+<b>One lead showed up:</b> posts that were more negative than usual (by a finance-sentiment AI) were followed by a stronger dollar over the next 24 hours, about {fb_beta} bp per notch. It passed several stress tests (probability of luck about {fb_perm}), but it weakened and stopped being significant when we kept only one post per day, and we ran about 90 tests in total. We treat it as an <b>idea to test on new data</b>, not a discovery.</div>
+
 <h2>So what does this mean?</h2>
 <div class="steps">
  <div class="card"><b>For a trader</b><br>A cheap AI that reads these public texts is not a money machine. By the time anyone can trade, the market has absorbed the news.</div>
@@ -214,6 +247,7 @@ const cs=Object.entries(D.cum_h.series).map(([k,v])=>({n:nm[k][0],v:v,c:nm[k][1]
 document.getElementById('lg_cum').innerHTML=cs.map(x=>`<span><i style="background:${x.c}"></i>${x.n}</span>`).join('');
 line('c_cum',D.cum_h.x,cs,{h:300,d:0,xf:dfmt,xl:d=>'Week of '+d,label:'Cumulative loss by method'});
 // Part 2
+bars('c_power',D.power,{d:0,u:'%',label:'Share of simulations that found the planted effect'});
 bars('c_banks',D.banks,{d:2,label:'Strategy score by method'});
 const gn={'Carry (classic strategy)':[ 'Carry (classic strategy)',C.green,2],'Momentum':['Momentum (follow the trend)',C.gold,1.6],'AI reads central banks':['AI reads the speeches',C.red,2.6]};
 const gs=Object.entries(D.growth.series).map(([k,v])=>({n:gn[k][0],v:v,c:gn[k][1],w:gn[k][2]}));
