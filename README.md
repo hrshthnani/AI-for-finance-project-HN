@@ -15,11 +15,14 @@ FX returns that survive transaction costs, over and above carry and momentum?
 | Volatility | posts, speeches, GPR vs realised vol | nothing significant (smallest adjusted p 0.29) |
 | Surprise | tone vs what came before | null, except one exploratory lead (FinBERT surprise, 24h; not robust to every check) |
 
-**Run it in Colab (shows the dashboard in the notebook):** [Open in Colab](https://colab.research.google.com/github/hrshthnani/AI-for-finance-project-HN/blob/main/notebooks/run_in_colab.ipynb)
+## How to run (Google Colab, no installation)
+1. Click **[Open in Colab](https://colab.research.google.com/github/hrshthnani/AI-for-finance-project-HN/blob/main/notebooks/run_in_colab.ipynb)** (or Colab > File > Open notebook > GitHub > `hrshthnani/AI-for-finance-project-HN` > `notebooks/run_in_colab.ipynb`).
+2. Choose **Runtime > Restart session and run all**. The notebook clones this repo, installs the packages, re-runs every analysis in the manuscript (about 25 minutes, CPU is enough) and shows the plain-English dashboard in its last cell.
+3. Tables and figures are written to `results/tables` and `results/figures`. AI text labels are cached in `data/labels/`, so no model has to be re-run.
 
 **Dashboard (plain-English results):** open `dashboard/index.html` in a browser (rebuild with `python src/build_dashboard.py`), or enable GitHub Pages (Settings, Pages, branch `main`, folder `/docs`).
 
-Manuscript draft: `paper/manuscript_draft.md` | Defense guide: `DEFENSE_GUIDE.md` | AI-use log: `docs/AI_planning_chat_log.md`
+Manuscript: `paper/Pappu_Harshith_Capstone_Manuscript.pdf` (source `paper/manuscript.md`) | Defense guide: `DEFENSE_GUIDE.md` | AI-use log: `docs/AI_planning_chat_log.md`
 
 ## Reproduce everything
 ```bash
